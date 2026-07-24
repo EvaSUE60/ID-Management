@@ -16,7 +16,7 @@ export default function Home() {
 
         {/* Description */}
         <p className="mt-8 max-w-4xl text-lg leading-8 text-slate-300">
-          EvaSUE Ethiopia (Evangelical Students' and Graduates' Union of
+          EvaSUE Ethiopia (Evangelical Students and Graduates Union of
           Ethiopia) is a campus ministry organization serving students and
           graduates across Ethiopia. The organization has more than 130 staff
           members working across universities, colleges, regional offices, media,
