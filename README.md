@@ -2,19 +2,62 @@ This is a [Next.js](https://nextjs.org) project bootstrapped with [`create-next-
 
 ## Getting Started
 
-First, run the development server:
+Copy `.env.example` to `.env.local` and fill in `MONGODB_URI` and `JWT_SECRET`
+(at least 32 characters — `openssl rand -base64 48`).
+
+Seed the 10 regions, the role catalog, and the first Superadmin account:
+
+```bash
+npm run seed
+```
+
+Then run the development server:
 
 ```bash
 npm run dev
-# or
-yarn dev
-# or
-pnpm dev
-# or
-bun dev
 ```
 
 Open [http://localhost:3000](http://localhost:3000) with your browser to see the result.
+
+## Authentication & Access Control
+
+Staff sign in with their email address or phone number. The server issues a
+signed JWT stored in an `httpOnly`, `SameSite=Lax` session cookie; nothing
+about the caller's identity is ever trusted from the client.
+
+| Route                       | Method | Access                |
+| --------------------------- | ------ | --------------------- |
+| `/api/auth/login`           | POST   | Public (rate limited) |
+| `/api/auth/logout`          | POST   | Authenticated         |
+| `/api/auth/session`         | GET    | Authenticated         |
+| `/api/auth/change-password` | POST   | Authenticated         |
+
+There are two independent notions of "role":
+
+- **Job roles** (`roles` collection) — Campus Staff, Regional Coordinator, and
+  so on. Admin-managed, extensible from the portal, and printed on the ID card.
+  They carry no permissions.
+- **Access levels** (`superadmin`, `admin_hr`, `staff`, `verifier`) — fixed in
+  code at [src/lib/auth/access.ts](src/lib/auth/access.ts) so permissions can
+  never be widened from the admin portal.
+
+Guard a route by declaring the permission it needs:
+
+```ts
+import { withAuth } from '@/src/lib/api/guard'
+import { PERMISSIONS } from '@/src/lib/auth/access'
+
+export const POST = withAuth(
+  async (request, context, session) => {
+    // `session` is verified against the database on every request
+  },
+  { requires: PERMISSIONS.STAFF_CREATE }
+)
+```
+
+[src/proxy.ts](src/proxy.ts) additionally redirects portal page traffic to the
+right place, but it is an optimistic check only — `withAuth` is the
+authorization boundary.
 
 You can start editing the page by modifying `app/page.tsx`. The page auto-updates as you edit the file.
 
