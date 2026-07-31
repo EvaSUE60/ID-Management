@@ -23,3 +23,37 @@ export const changePasswordSchema = z.object({
 });
 
 export type ChangePasswordInput = z.infer<typeof changePasswordSchema>;
+
+const objectId = z
+  .string()
+  .trim()
+  .regex(/^[a-fA-F0-9]{24}$/, "Must be a valid id.");
+
+/**
+ * Public self-registration payload.
+ *
+ * Deliberately does NOT accept `accessLevel` or `employmentStatus` — the
+ * signup route always creates a `staff`-level, active account. Letting a
+ * caller pick their own access level would be a privilege-escalation hole.
+ */
+export const signupSchema = z.object({
+  fullName: z.string().trim().min(2).max(120),
+  phone: z
+    .string()
+    .trim()
+    .min(7)
+    .max(20)
+    .regex(/^\+?[0-9]+$/, "Phone may only contain digits and an optional +."),
+  email: z.email().trim().toLowerCase().max(120).optional(),
+  regionId: objectId,
+  roleId: objectId,
+  department: z.string().trim().max(80).optional(),
+  password: passwordSchema,
+  photoUrl: z.url().trim().max(500).optional(),
+  /** Must be true — consent to store photo and personal data (§5, §12). */
+  consentGiven: z.literal(true, {
+    message: "Staff consent is required at registration.",
+  }),
+});
+
+export type SignupInput = z.infer<typeof signupSchema>;

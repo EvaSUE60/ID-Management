@@ -27,10 +27,15 @@ about the caller's identity is ever trusted from the client.
 
 | Route                       | Method | Access                |
 | --------------------------- | ------ | --------------------- |
+| `/api/auth/signup`          | POST   | Public (rate limited) |
 | `/api/auth/login`           | POST   | Public (rate limited) |
 | `/api/auth/logout`          | POST   | Authenticated         |
 | `/api/auth/session`         | GET    | Authenticated         |
 | `/api/auth/change-password` | POST   | Authenticated         |
+
+Self-signup always creates an active, `staff`-level account and logs the user
+in. Any `accessLevel` in the request body is ignored — only an existing admin
+can grant a higher access level via `POST /api/staff`.
 
 There are two independent notions of "role":
 

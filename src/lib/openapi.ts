@@ -90,6 +90,66 @@ export const openApiDocument = {
   },
   security: [{ cookieAuth: [] }],
   paths: {
+    "/api/auth/signup": {
+      post: {
+        tags: ["Authentication"],
+        summary: "Self-register and start a session",
+        description:
+          "Public, rate-limited registration. Always creates a `staff`-level, " +
+          "active account and logs the user in — any `accessLevel` in the body " +
+          "is ignored. Pick a regionId/roleId from GET /api/regions and " +
+          "GET /api/roles.",
+        security: [],
+        requestBody: {
+          required: true,
+          content: {
+            "application/json": {
+              schema: {
+                type: "object",
+                required: [
+                  "fullName",
+                  "phone",
+                  "regionId",
+                  "roleId",
+                  "password",
+                  "consentGiven",
+                ],
+                properties: {
+                  fullName: { type: "string", example: "Sara Tesfaye" },
+                  phone: { type: "string", example: "+251911556677" },
+                  email: {
+                    type: "string",
+                    format: "email",
+                    example: "sara@evasue.org.et",
+                  },
+                  regionId: { type: "string" },
+                  roleId: { type: "string" },
+                  department: { type: "string" },
+                  password: { type: "string", minLength: 10 },
+                  photoUrl: { type: "string", format: "uri" },
+                  consentGiven: { type: "boolean", enum: [true] },
+                },
+              },
+            },
+          },
+        },
+        responses: {
+          "201": {
+            description: "Account created; session cookie set",
+            content: { "application/json": { schema: ok(sessionUser) } },
+          },
+          "400": { $ref: "#/components/responses/ValidationError" },
+          "409": {
+            description: "Phone or email already registered",
+            content: { "application/json": { schema: errorResponse } },
+          },
+          "429": {
+            description: "Too many attempts — rate limited",
+            content: { "application/json": { schema: errorResponse } },
+          },
+        },
+      },
+    },
     "/api/auth/login": {
       post: {
         tags: ["Authentication"],
